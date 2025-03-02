@@ -1,14 +1,13 @@
-import express from 'express';
 import xmlbuilder from 'xmlbuilder';
 import { getValueFromHeaders } from '@/util';
+import type express from 'express';
 
 const VALID_CLIENT_ID_SECRET_PAIRS: { [key: string]: string } = {
 	// * 'Key' is the client ID, 'Value' is the client secret
-	'REDACTED_CLIENT_ID': 'REDACTED_CLIENT_SECRET', // * Possibly WiiU exclusive?
-	'REDACTED_CLIENT_ID': 'REDACTED_CLIENT_SECRET', // * Possibly 3DS exclusive?
-	'REDACTED_CLIENT_ID': 'REDACTED_CLIENT_SECRET', // * Possibly 3DS exclusive?
+	REDACTED_CLIENT_ID: 'REDACTED_CLIENT_SECRET', // * Possibly WiiU exclusive?
+	REDACTED_CLIENT_ID: 'REDACTED_CLIENT_SECRET', // * Possibly 3DS exclusive?
+	REDACTED_CLIENT_ID: 'REDACTED_CLIENT_SECRET' // * Possibly 3DS exclusive?
 };
-
 
 function nintendoClientHeaderCheck(request: express.Request, response: express.Response, next: express.NextFunction): void {
 	response.type('text/xml');
