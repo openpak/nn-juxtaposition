@@ -1,13 +1,31 @@
+import fs from 'node:fs';
 import xmlbuilder from 'xmlbuilder';
 import { getValueFromHeaders } from '@/util';
 import type express from 'express';
 
-const VALID_CLIENT_ID_SECRET_PAIRS: { [key: string]: string } = {
-	// * 'Key' is the client ID, 'Value' is the client secret
-	REDACTED_CLIENT_ID: 'REDACTED_CLIENT_SECRET', // * Possibly WiiU exclusive?
-	REDACTED_CLIENT_ID: 'REDACTED_CLIENT_SECRET', // * Possibly 3DS exclusive?
-	REDACTED_CLIENT_ID: 'REDACTED_CLIENT_SECRET' // * Possibly 3DS exclusive?
-};
+function loadClientPairs(): Record<string, string> | null {
+	const raw = process.env.NN_CLIENT_SECRETS_JSON;
+	if (raw) {
+		try {
+			const parsed = JSON.parse(raw) as Record<string, string>;
+			if (Object.keys(parsed).length > 0) return parsed;
+		} catch {
+			return null;
+		}
+	}
+	const file = process.env.NN_CLIENT_SECRETS_FILE || '/etc/openpak/client-secrets.json';
+	try {
+		if (fs.existsSync(file)) {
+			const parsed = JSON.parse(fs.readFileSync(file, 'utf8')) as Record<string, string>;
+			if (Object.keys(parsed).length > 0) return parsed;
+		}
+	} catch {
+		return null;
+	}
+	return null;
+}
+
+const VALID_CLIENT_ID_SECRET_PAIRS = loadClientPairs();
 
 function nintendoClientHeaderCheck(request: express.Request, response: express.Response, next: express.NextFunction): void {
 	response.type('text/xml');
@@ -17,12 +35,13 @@ function nintendoClientHeaderCheck(request: express.Request, response: express.R
 	const clientID = getValueFromHeaders(request.headers, 'x-nintendo-client-id');
 	const clientSecret = getValueFromHeaders(request.headers, 'x-nintendo-client-secret');
 
-	if (
+	const invalid =
 		!clientID ||
 		!clientSecret ||
-		!VALID_CLIENT_ID_SECRET_PAIRS[clientID] ||
-		clientSecret !== VALID_CLIENT_ID_SECRET_PAIRS[clientID]
-	) {
+		(VALID_CLIENT_ID_SECRET_PAIRS !== null &&
+			(!VALID_CLIENT_ID_SECRET_PAIRS[clientID] || clientSecret !== VALID_CLIENT_ID_SECRET_PAIRS[clientID]));
+
+	if (invalid) {
 		response.type('application/xml');
 		response.send(xmlbuilder.create({
 			errors: {
