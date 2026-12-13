@@ -1,8 +1,6 @@
 name: release
 
-# Tag a release (v1.2.3) and this publishes two images for amd64 and arm64:
-# ghcr.io/openpak/nn-juxtaposition-api (miiverse-api) and ghcr.io/openpak/nn-juxtaposition-ui
-# (juxtaposition-ui). Deployed hosts run podman-auto-update against :latest.
+# Build both services on native runners. Publish only after all four images pass.
 on:
   push:
     tags: ['v*.*.*']
@@ -13,15 +11,19 @@ permissions:
   packages: write
 
 jobs:
-  image:
-    runs-on: ubuntu-24.04
+  build:
     strategy:
       matrix:
-        include:
-          - name: nn-juxtaposition-api
-            dockerfile: miiverse-api.Dockerfile
-          - name: nn-juxtaposition-ui
-            dockerfile: juxtaposition-ui.Dockerfile
+        image:
+          - { name: nn-juxtaposition-api, file: miiverse-api.Dockerfile }
+          - { name: nn-juxtaposition-ui, file: juxtaposition-ui.Dockerfile }
+        target:
+          - { arch: amd64, runner: ubuntu-24.04 }
+          - { arch: arm64, runner: ubuntu-24.04-arm }
+    runs-on: ${{ matrix.target.runner }}
+    timeout-minutes: 30
+    env:
+      IMAGE: ghcr.io/openpak/${{ matrix.image.name }}
     steps:
       - uses: actions/checkout@v5
       - uses: docker/setup-buildx-action@v3
@@ -33,18 +35,78 @@ jobs:
       - id: meta
         uses: docker/metadata-action@v5
         with:
-          images: ghcr.io/openpak/${{ matrix.name }}
+          images: ${{ env.IMAGE }}
           tags: |
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}
             type=raw,value=latest
-      - uses: docker/build-push-action@v6
+      - id: build
+        uses: docker/build-push-action@v6
         with:
           context: .
-          file: ${{ matrix.dockerfile }}
-          platforms: linux/amd64,linux/arm64
-          push: true
-          tags: ${{ steps.meta.outputs.tags }}
+          file: ${{ matrix.image.file }}
+          platforms: linux/${{ matrix.target.arch }}
           labels: ${{ steps.meta.outputs.labels }}
-          cache-from: type=gha,scope=${{ matrix.name }}
-          cache-to: type=gha,mode=max,scope=${{ matrix.name }}
+          outputs: type=image,name=${{ env.IMAGE }},push-by-digest=true,name-canonical=true,push=true
+          cache-from: type=gha,scope=${{ matrix.image.name }}-${{ matrix.target.arch }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.image.name }}-${{ matrix.target.arch }}
+      - name: Check the published filesystem
+        env:
+          DIGEST: ${{ steps.build.outputs.digest }}
+          SERVICE: ${{ matrix.image.name }}
+        run: |
+          set -eu
+          docker run --rm --network none --entrypoint sh "$IMAGE@$DIGEST" -ec '
+            test -s dist/server.js
+            if [ "$1" = nn-juxtaposition-ui ]; then
+              grep -q "Poppins Project Authors" dist/webfiles/portal/fonts/OFL.txt
+            fi
+          ' sh "$SERVICE"
+          echo "$DIGEST" > "$RUNNER_TEMP/${{ matrix.target.arch }}.digest"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.image.name }}-${{ matrix.target.arch }}
+          path: ${{ runner.temp }}/${{ matrix.target.arch }}.digest
+          retention-days: 1
+
+  publish:
+    needs: build
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        name: [nn-juxtaposition-api, nn-juxtaposition-ui]
+    env:
+      IMAGE: ghcr.io/openpak/${{ matrix.name }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: ${{ matrix.name }}-*
+          merge-multiple: true
+          path: ${{ runner.temp }}/digests
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GHCR_TOKEN }}
+      - id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.IMAGE }}
+          tags: |
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+            type=raw,value=latest
+      - working-directory: ${{ runner.temp }}/digests
+        env:
+          TAGS: ${{ steps.meta.outputs.tags }}
+        run: |
+          set -euo pipefail
+          args=()
+          while IFS= read -r tag; do args+=(-t "$tag"); done <<< "$TAGS"
+          for arch in amd64 arm64; do
+            digest=$(cat "$arch.digest")
+            [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
+            args+=("$IMAGE@$digest")
+          done
+          docker buildx imagetools create "${args[@]}"
