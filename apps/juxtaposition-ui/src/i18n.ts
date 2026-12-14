@@ -45,7 +45,6 @@ export function getLanguage(paramPack?: ParamPack | null): string | null {
 
 // Add a simple guard so we don't accidentally use non-localized i18n instances
 await i18next.init({
-	showSupportNotice: false, // Disable annoying log message
 	saveMissing: true,
 	missingKeyHandler() {
 		throw new Error('global usage of `i18next.t()` is not allowed. Use `T.str()` instead');
@@ -60,7 +59,6 @@ export async function createI18n(): Promise<i18n> {
 		interpolation: {
 			escapeValue: false // JSX already safes from xss
 		},
-		showSupportNotice: false, // Disable annoying log message
 		react: {
 			useSuspense: false
 		}
