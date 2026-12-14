@@ -20,6 +20,8 @@ OpenPak's Wii U/3DS Miiverse Server.
 
 ## Run
 
+Use Node.js 24 and run `npm ci` at the workspace root. Tests for the API require the generated Prisma client and the compiled common package. If install scripts were disabled, run `npm run build -w packages/common` and `npm run postinstall -w apps/miiverse-api` before testing.
+
 Local development (dependencies in Docker, then the two apps):
 
 ```sh
