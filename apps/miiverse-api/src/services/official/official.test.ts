@@ -68,9 +68,10 @@ describe('title ids and names', () => {
 
 describe('Pakka avatar', () => {
 	it('is a deterministic square PNG', () => {
-		const a = renderPakkaAvatar(128);
+		const a = renderPakkaAvatar();
 		expect(a.subarray(0, 8).toString('hex')).toBe('89504e470d0a1a0a');
-		expect(a.equals(renderPakkaAvatar(128))).toBe(true);
+		expect([a.readUInt32BE(16), a.readUInt32BE(20)]).toEqual([256, 256]);
+		expect(a.equals(renderPakkaAvatar())).toBe(true);
 	});
 
 	it('community icons find a letter for any name', () => {

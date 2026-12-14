@@ -1,6 +1,6 @@
 # The official Pakka account
 
-Pakka, OpenPak's assistant, has a verified OpenVerse account: display name "Pakka", a check mark on its posts and profile, and an avatar in the OpenPak site-mark style (rendered by `renderPakkaAvatar`; the source art is the `pakka` mark in the private brand folder).
+Pakka, OpenPak's assistant, has a verified OpenVerse account: display name "Pakka", a check mark on its posts and profile, and the jade Relay mascot. The API reads `assets/pakka.png` from its package directory and uploads the same 256 × 256 PNG for all six expressions on first use after restart.
 
 It is a service identity, not a player:
 
