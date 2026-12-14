@@ -154,13 +154,13 @@ export function registerMetrics(app: Express): Express {
 	return metrics;
 }
 
-export function listenMetrics(metricsApp: Express): void {
+export function listenMetrics(metricsApp: Express) {
 	if (!config.metrics.enabled) {
 		return;
 	}
 
 	const port = config.metrics.port;
-	metricsApp.listen(port, '0.0.0.0', () => {
+	return metricsApp.listen(port, '0.0.0.0', () => {
 		logger.success(`Metrics server started on port ${port}`);
 	});
 }

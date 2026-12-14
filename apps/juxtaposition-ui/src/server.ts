@@ -22,10 +22,6 @@ import type { NextFunction, Request, Response } from 'express';
 };
 
 process.title = 'OpenPak - OpenVerse';
-process.on('SIGTERM', () => {
-	process.exit(0);
-});
-
 const { http: { port } } = config;
 const app = express();
 
@@ -105,11 +101,42 @@ async function main(): Promise<void> {
 
 	await connectDb();
 
-	app.listen(port, '0.0.0.0', () => {
+	const api = app.listen(port, '0.0.0.0', () => {
 		logger.success(`Server started on port ${port}`);
 	});
 
-	listenMetrics(metricsApp);
+	const metrics = listenMetrics(metricsApp);
+
+	let stopping = false;
+	function shutdown(): void {
+		if (stopping) {
+			return;
+		}
+		stopping = true;
+		setTimeout(() => {
+			console.warn('Shutdown deadline reached, closing remaining connections');
+			process.exit(0);
+		}, 6000).unref();
+
+		async function drain(): Promise<void> {
+			const pending = [api, metrics].map(server => new Promise<void>((resolve, reject) => {
+				if (!server) {
+					resolve();
+					return;
+				}
+				server.close(error => error ? reject(error) : resolve());
+			}));
+			await Promise.all(pending);
+		}
+
+		drain().then(() => process.exit(0), error => {
+			console.error(error);
+			process.exit(1);
+		});
+	}
+
+	process.on('SIGTERM', shutdown);
+	process.on('SIGINT', shutdown);
 }
 
 process.on('uncaughtException', (err) => {

@@ -80,17 +80,49 @@ async function main(): Promise<void> {
 	await setupPrisma();
 	await initImageProcessing();
 
-	app.listen(config.http.port, '0.0.0.0', () => {
+	const api = app.listen(config.http.port, '0.0.0.0', () => {
 		logger.info(`Server started on port ${config.http.port}`);
 	});
-	listenMetrics(metricsApp);
+	const metrics = listenMetrics(metricsApp);
 	startProfileSync(getDb(), getUserAccountData, (stats, startup) => {
 		if (startup || stats.changed > 0 || stats.failed !== 0) {
 			logger.info(stats, `Profile sync (${startup ? 'startup reconcile' : 'sweep'})`);
 		}
 	});
 
-	await setupGrpc();
+	const grpc = await setupGrpc();
+
+	let stopping = false;
+	function shutdown(): void {
+		if (stopping) {
+			return;
+		}
+		stopping = true;
+		setTimeout(() => {
+			console.warn('Shutdown deadline reached, closing remaining connections');
+			process.exit(0);
+		}, 6000).unref();
+
+		async function drain(): Promise<void> {
+			const pending = [api, metrics].map(server => new Promise<void>((resolve, reject) => {
+				if (!server) {
+					resolve();
+					return;
+				}
+				server.close(error => error ? reject(error) : resolve());
+			}));
+			pending.push(grpc.shutdown());
+			await Promise.all(pending);
+		}
+
+		drain().then(() => process.exit(0), error => {
+			console.error(error);
+			process.exit(1);
+		});
+	}
+
+	process.on('SIGTERM', shutdown);
+	process.on('SIGINT', shutdown);
 }
 
 process.title = 'Pretendo - Miiverse';

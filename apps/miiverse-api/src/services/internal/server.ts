@@ -74,7 +74,7 @@ export async function dispatchInternal(method: string, path: string, headers: Re
 	return { status: result.status, body: result.body };
 }
 
-export async function setupGrpc(): Promise<void> {
+export async function setupGrpc() {
 	const server = createServer();
 
 	// Internal communication (juxtaposition-ui --> miiverse-api)
@@ -105,4 +105,5 @@ export async function setupGrpc(): Promise<void> {
 
 	await server.listen(`0.0.0.0:${config.grpc.server.port}`);
 	logger.info(`GRPC started started on port ${config.grpc.server.port}`);
+	return server;
 }

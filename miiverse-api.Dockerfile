@@ -16,4 +16,4 @@ RUN npm run build
 ENV NODE_ENV=production
 USER node
 
-CMD ["npm", "run", "start"]
+CMD ["node", "--enable-source-maps", "dist/server.js"]

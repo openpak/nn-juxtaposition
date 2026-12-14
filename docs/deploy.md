@@ -23,3 +23,9 @@ console pid of an account (without them only the web identity pid is erased).
 Erased: posts, comments, private messages, conversations, empathy, favourites, reports, automod rows, the user and
 all its follows, notifications, web identity, device links and activity data (see the changelog for v0.4.0). Kept:
 other people's replies under a deleted post; staff-made communities lose only the owner/admin entry.
+
+## Process termination
+
+Send `SIGTERM` or `SIGINT` and allow at least ten seconds before forcing a stop.
+The API and UI run Node directly. Both close their HTTP and metrics listeners. The API also drains gRPC.
+Check the service logs before retrying interrupted writes.

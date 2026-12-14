@@ -6,6 +6,10 @@ of truth; this file is the readable summary.
 Note: the early history below is the upstream project (Pretendo Juxtaposition);
 OpenPak work starts at the port/fork commit.
 
+## v0.7.6 — 2026-12-14
+
+- Handle termination during service restarts. The API and UI run Node directly. Both close their HTTP and metrics listeners. The API also drains gRPC.
+
 ## v0.7.0 — 2026-11-06
 
 - The UI no longer uses Redis (card openpak/prds#20). Web sessions (`ui_sessions`) and the 10-minute device link
