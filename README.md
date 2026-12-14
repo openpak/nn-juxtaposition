@@ -47,3 +47,5 @@ is in [docs/development.md](docs/development.md); settings and images are in
 AGPL-3.0-only. See [LICENSE](LICENSE).
 
 PRDs: openpak/prds (private)
+
+The idempotent community seed also creates the public Community language, support, platform, bug and suggestion rooms. Welcome and Rules only allow team publishing. Existing room names are reused. Configure the website with each destination's olive community ID. Seeding does not import historical chat.

@@ -29,6 +29,31 @@ function room(name: string, description: string, letter: string, color: string, 
 	return { platform_id: 2, name, description, letter, color, open: true, allows_comments: true, type: 0, app_data: '', permissions: open, ...extra };
 }
 
+export function communityRooms(): SeedCommunity[] {
+ return [
+		room('Welcome', 'Welcome to OpenPak! Start here, read the rules and introduce yourself in your language.', 'W', '#137f82', { type: 2, allows_comments: false, permissions: { ...open, minimum_new_post_access_level: 3, minimum_new_comment_access_level: 3 } }),
+		room('Rules', 'Read the OpenPak community rules before participating.', 'R', '#4757ba', { type: 2, allows_comments: false, permissions: { ...open, minimum_new_post_access_level: 3, minimum_new_comment_access_level: 3 } }),
+		room('English', 'Discuss games and meet players in English.', 'E', '#9a4c24'),
+		room('Español', 'Habla de juegos y conoce a otros jugadores.', 'E', '#4066a0'),
+		room('Deutsch', 'Tausche dich auf Deutsch über Spiele aus.', 'D', '#0b7a56'),
+		room('Français', 'Discutez de vos jeux en français.', 'F', '#863d8f'),
+		room('Português', 'Converse sobre jogos em português.', 'P', '#447134'),
+		room('Italiano', 'Parliamo di giochi in italiano.', 'I', '#137f82'),
+		room('Ayuda', 'Haz preguntas y recibe ayuda en español.', 'A', '#4757ba'),
+		room('Ajuda', 'Faça perguntas e receba ajuda em português.', 'A', '#9a4c24'),
+		room('Bug Reports', 'Report reproducible issues without including private information.', 'B', '#4066a0'),
+		room('Suggestions', 'Share ideas for improving OpenPak.', 'S', '#0b7a56'),
+		room('Wii U', 'Discuss games and online play on Wii U.', 'W', '#863d8f'),
+		room('Nintendo 3DS', 'Discuss games and online play on Nintendo 3DS.', 'N', '#447134'),
+		room('Nintendo DS', 'Discuss games and online play on Nintendo DS.', 'N', '#137f82'),
+		room('Wii', 'Discuss games and online play on Wii.', 'W', '#4757ba'),
+		room('PlayStation 3', 'Discuss games and online play on PlayStation 3.', 'P', '#9a4c24'),
+		room('PlayStation 4', 'Discuss games and online play on PlayStation 4.', 'P', '#4066a0'),
+		room('Xbox', 'Discuss games and online play on Xbox.', 'X', '#0b7a56'),
+		room('Xbox 360', 'Discuss games and online play on Xbox 360.', 'X', '#863d8f')
+ ];
+}
+
 export function buildSeedCommunities(): SeedCommunity[] {
 	return [
 		// Only the team posts here; everyone can read and Yeah.
@@ -36,6 +61,7 @@ export function buildSeedCommunities(): SeedCommunity[] {
 			type: 2,
 			permissions: { ...open, minimum_new_post_access_level: 3, minimum_new_comment_access_level: 0 }
 		}),
+		...communityRooms(),
 		room('Help', 'Stuck? Ask a question and other players will help.', 'H', '#0b7285'),
 		room('Introductions', 'New here? Say hello and tell us what you play.', 'I', '#2f9e44'),
 		room('Off-topic', 'Anything that is not about a game.', 'O', '#b8590b'),

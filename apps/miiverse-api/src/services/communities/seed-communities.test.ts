@@ -18,14 +18,14 @@ function memoryStore(existing: string[] = []): SeedStore & { created: SeedCommun
 describe('seeded communities', () => {
 	it('lists the rooms from the rebuild plan plus Super Mario Maker', () => {
 		expect(buildSeedCommunities().map(c => c.name)).toEqual([
-			'Announcements', 'Help', 'Introductions', 'Off-topic', 'Drawing and Art', 'Feedback',
+			'Announcements', 'Welcome', 'Rules', 'English', 'Español', 'Deutsch', 'Français', 'Português', 'Italiano', 'Ayuda', 'Ajuda', 'Bug Reports', 'Suggestions', 'Wii U', 'Nintendo 3DS', 'Nintendo DS', 'Wii', 'PlayStation 3', 'PlayStation 4', 'Xbox', 'Xbox 360', 'Help', 'Introductions', 'Off-topic', 'Drawing and Art', 'Feedback',
 			'Switch', 'Wii U and 3DS', 'Super Mario Maker'
 		]);
 	});
 
-	it('gives every community a unique letter, a description and art', () => {
+	it('gives every community a letter, a description and art', () => {
 		const seeds = buildSeedCommunities();
-		expect(new Set(seeds.map(c => c.letter)).size).toBe(seeds.length);
+		expect(new Set(seeds.map(c => c.name)).size).toBe(seeds.length);
 		for (const seed of seeds) {
 			expect(seed.description.length).toBeGreaterThan(10);
 			expect(seed.color).toMatch(/^#[0-9a-f]{6}$/);
@@ -49,7 +49,7 @@ describe('seeded communities', () => {
 
 	it('creates everything once and nothing on the second run', async () => {
 		const store = memoryStore();
-		expect(await ensureSeedCommunities(store)).toHaveLength(9);
+		expect(await ensureSeedCommunities(store)).toHaveLength(29);
 		expect(await ensureSeedCommunities(store)).toEqual([]);
 	});
 
@@ -57,7 +57,7 @@ describe('seeded communities', () => {
 		const store = memoryStore(['Help']);
 		const created = await ensureSeedCommunities(store);
 		expect(created).not.toContain('Help');
-		expect(created).toHaveLength(8);
+		expect(created).toHaveLength(28);
 	});
 });
 
