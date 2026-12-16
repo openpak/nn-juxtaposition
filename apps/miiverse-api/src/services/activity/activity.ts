@@ -11,7 +11,7 @@
  *   Moments past that are not lost, they are counted in one digest post per day ("and 3 more moments").
  */
 
-export const CATEGORY_IDS = ['badge', 'splatfest', 'kart', 'maker', 'trophy', 'trade'] as const;
+export const CATEGORY_IDS = ['badge', 'splatfest', 'kart', 'maker', 'smash', 'trophy', 'trade'] as const;
 export type CategoryId = typeof CATEGORY_IDS[number];
 
 export const DAILY_MAX = 10;

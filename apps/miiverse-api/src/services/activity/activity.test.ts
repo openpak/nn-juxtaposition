@@ -143,4 +143,22 @@ describe('links and images', () => {
 		expect(liveCategories('trade, bogus,badge')).toEqual(['badge', 'trade']);
 		expect(liveCategories('')).toEqual([]);
 	});
+
+	it('accepts smash activity posts linking to OpenSmash', async () => {
+		const smashLive = liveCategories('badge,smash');
+		const db = fakeDb({ enabled: true, categories: ['smash'] });
+		const res = await ingestActivity(
+			db,
+			event(42, {
+				category: 'smash',
+				subject: 'Battlefield Replay',
+				link: 'https://smash.openpak.org/item/00000001'
+			}),
+			options({ live: smashLive })
+		);
+		expect(res.status).toBe('posted');
+		expect(db.rows).toHaveLength(1);
+		expect(db.rows[0]?.category).toBe('smash');
+		expect(db.rows[0]?.link).toBe('https://smash.openpak.org/item/00000001');
+	});
 });

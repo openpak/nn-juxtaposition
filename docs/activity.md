@@ -21,6 +21,7 @@ They live in their own table and feed, not in the console post database, so Wii 
 | `splatfest` | won a Splatfest round | no source. The `nex` Splatoon handler sees the Splatfest match upload but not who won |
 | `kart` | new Mario Kart record or tournament win | no source. `nex` mario-kart-8 sees the tournament score upload, not a win or a record |
 | `maker` | uploaded a Mario Maker course | no source yet. The signal exists (`maker_courses_uploaded` event in rewards) |
+| `smash` | shared a replay, stage, Mii Fighter, spirit team or video in Super Smash Bros. Ultimate | **live**: `switch-nex` (`cmd/switch-nexd/smash.go`) emits on `0x3E` publish with a link to `smash.openpak.org` |
 | `trophy` | PS3 trophy or Xbox 360 achievement | no source. `np-trophy` and `x360-progress` hold the data but do not emit |
 | `trade` | completed a Pokémon trade | no source yet. The signal exists (`trades_completed` event in rewards) |
 
