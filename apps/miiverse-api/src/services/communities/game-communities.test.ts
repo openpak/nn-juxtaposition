@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { artHash, checkFamilies, communityIdForKey, describeFamily, describeGame, familyIdForSlug, planUpdate } from '@/services/communities/game-communities';
+import { artHash, checkFamilies, communityIdForKey, defaultNewCommunityAccessLevel, describeFamily, describeGame, familyIdForSlug, planUpdate } from '@/services/communities/game-communities';
 import type { FamilyEntry, GameEntry } from '@/services/communities/game-communities';
 
 const game: GameEntry = { key: 'terraria', name: 'Terraria', consoles: ['Wii U', 'Switch'], platform_id: 2, title_ids: ['1', '2'], icon: null, color: '#336699' };
@@ -15,6 +15,17 @@ describe('communityIdForKey', () => {
 	});
 	it('matches the website twin', () => {
 		expect(communityIdForKey('terraria')).toBe('12406839772376467666');
+	});
+});
+
+describe('defaultNewCommunityAccessLevel', () => {
+	it('allows regular players to create sub-communities for Mario Kart 8 and 7', () => {
+		expect(defaultNewCommunityAccessLevel('mario-kart-8')).toBe(0);
+		expect(defaultNewCommunityAccessLevel('mario-kart-7')).toBe(0);
+	});
+	it('defaults other games to access level 3', () => {
+		expect(defaultNewCommunityAccessLevel('terraria')).toBe(3);
+		expect(defaultNewCommunityAccessLevel('mario-kart-8-deluxe')).toBe(3);
 	});
 });
 
@@ -43,6 +54,12 @@ describe('planUpdate', () => {
 		const u = planUpdate({ ...synced, art_sha: undefined, description: 'mine' }, game, sha);
 		expect(u?.description).toBeUndefined();
 		expect(u?.art).toBe(true);
+	});
+	it('does not include permissions in planned updates', () => {
+		const u = planUpdate({ ...synced, name: 'Terraria Old' }, game, sha);
+		expect(u).not.toBeNull();
+		expect('permissions' in (u as Record<string, unknown>)).toBe(false);
+		expect('minimum_new_community_access_level' in (u as Record<string, unknown>)).toBe(false);
 	});
 });
 

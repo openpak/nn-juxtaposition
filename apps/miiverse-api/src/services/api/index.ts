@@ -16,11 +16,13 @@ const router = express.Router();
 const api = express.Router();
 
 // Global API ratelimit (todo: make this more fine-grained for heavy queries)
+// trustProxy is managed via config.http.trustProxy behind the reverse proxy
 const limiter = rateLimit({
 	windowMs: 15 * 60 * 1000, // 15 minutes
 	limit: 400, // 26 per minute
 	standardHeaders: true,
-	legacyHeaders: true
+	legacyHeaders: true,
+	validate: { trustProxy: false }
 });
 router.use(limiter);
 

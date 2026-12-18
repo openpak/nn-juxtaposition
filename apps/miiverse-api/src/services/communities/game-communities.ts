@@ -23,6 +23,17 @@ export type GameEntry = {
 };
 
 /**
+ * Games whose in-game tournament feature lets regular players (access level 0) create
+ * sub-communities via POST /v1/communities. Every other game defaults to 3 on creation.
+ */
+const PLAYER_SUBCOMMUNITY_KEYS = new Set(['mario-kart-8', 'mario-kart-7']);
+
+/** Initial `minimum_new_community_access_level` when the sync creates a game's community. */
+export function defaultNewCommunityAccessLevel(key: string): number {
+	return PLAYER_SUBCOMMUNITY_KEYS.has(key) ? 0 : 3;
+}
+
+/**
  * The community id of a game. Fixed by the key, so the website can link to a game's community
  * without asking OpenVerse (the Go twin lives in the website, internal/pages). 64-bit with the top
  * bit set, like every community created here.

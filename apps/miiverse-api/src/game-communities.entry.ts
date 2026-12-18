@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { getDb, setupPrisma } from '@/database';
 import { Community } from '@/models/community';
-import { artHash, communityIdForKey, describeGame, planUpdate } from '@/services/communities/game-communities';
+import { artHash, communityIdForKey, defaultNewCommunityAccessLevel, describeGame, planUpdate } from '@/services/communities/game-communities';
 import { hexColor, iconLetter, renderBanner, renderIcon } from '@/services/communities/seed-images';
 import { initImageProcessing, uploadHeaders, uploadIcons } from '@/images';
 import { generateCommunityId } from '@/services/internal/utils/communities';
@@ -98,7 +98,7 @@ for (const game of bundle.games) {
 			olive_community_id: communityIdForKey(game.key),
 			is_recommended: 0,
 			app_data: '',
-			permissions: { open: true, minimum_new_post_access_level: 0, minimum_new_comment_access_level: 0, minimum_new_community_access_level: 3 },
+			permissions: { open: true, minimum_new_post_access_level: 0, minimum_new_comment_access_level: 0, minimum_new_community_access_level: defaultNewCommunityAccessLevel(game.key) },
 			art_sha: art.sha // the sync's own bookmark
 		});
 		counts.created++;
