@@ -28,7 +28,7 @@ export type SeedDomains = {
  */
 export function buildEndpointSeeds(domains: SeedDomains): EndpointSeed[] {
 	const hosts = {
-		host: domains.discovery,
+		host: domains.api,
 		api_host: domains.api,
 		portal_host: domains.portal,
 		n3ds_host: domains.ctr

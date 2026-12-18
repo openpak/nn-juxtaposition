@@ -12,7 +12,7 @@ describe('buildEndpointSeeds', () => {
 
 	it('maps the configured hosts', () => {
 		for (const s of seeds) {
-			expect(s).toMatchObject({ host: 'discovery.olv.example', api_host: 'api.olv.example', portal_host: 'portal.olv.example', n3ds_host: 'ctr.olv.example', status: 0 });
+			expect(s).toMatchObject({ host: 'api.olv.example', api_host: 'api.olv.example', portal_host: 'portal.olv.example', n3ds_host: 'ctr.olv.example', status: 0 });
 		}
 	});
 
